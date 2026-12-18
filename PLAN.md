@@ -102,14 +102,14 @@ The user downloads the quarterly zips from the Backblaze Drive Stats page and pl
 **Accept:** tests pass; logged counts of positive rows and failed disks match the profile from Phase 2 (minus censored ones).
 
 ## Phase 4: Features
-- [ ] `src/features.py` (DuckDB window functions, partitioned by serial and ordered by date):
+- [x] `src/features.py` (DuckDB window functions, partitioned by serial and ordered by date):
   - raw value of each of the 5 attributes
   - `delta_7` = value − value at date − 7 days (join on date, not on row offset, so gaps are handled; NULL if no row 7 days back)
   - `max_7` over a 7-day RANGE window
   - `age_days` = smart_9_raw / 24
-- [ ] Missing values: forward-fill within a serial; remaining NULLs → 0, plus one `<attr>_missing` indicator per attribute
-- [ ] Output `data/processed/features.parquet` (float32)
-- [ ] `tests/test_features.py`: a synthetic disk with a missing day checks delta_7 and max_7
+- [x] Missing values: forward-fill within a serial; remaining NULLs → 0, plus one `<attr>_missing` indicator per attribute
+- [x] Output `data/processed/features.parquet` (float32)
+- [x] `tests/test_features.py`: a synthetic disk with a missing day checks delta_7 and max_7
 
 **Accept:** tests pass; no NULLs in feature columns; the feature list is logged.
 

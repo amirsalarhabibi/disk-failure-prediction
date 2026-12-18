@@ -34,6 +34,7 @@ label:
                  smart_197_raw, smart_198_raw]
 
 features:
+  output: features.parquet   # in paths.processed
   window_days: 7
   hours_per_day: 24
 
