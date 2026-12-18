@@ -79,7 +79,7 @@ repo/
 
 ## Phase 1: Ingest raw data → Parquet
 The user downloads the quarterly zips from the Backblaze Drive Stats page and places them in `data/raw/`.
-- [ ] `src/ingest.py`: for each zip, one at a time: extract to a temp folder, read all daily CSVs with DuckDB (`union_by_name=true`, since columns change between quarters), keep only
+- [x] `src/ingest.py`: for each zip, one at a time: extract to a temp folder, read all daily CSVs with DuckDB (`union_by_name=true`, since columns change between quarters), keep only
   `date, serial_number, model, capacity_bytes, failure, smart_5_raw, smart_9_raw, smart_187_raw, smart_188_raw, smart_197_raw, smart_198_raw`,
   write `data/interim/<quarter>.parquet` (all disk models), then delete the temp CSVs
 - [ ] Skip quarters whose parquet already exists (resumable). Columns missing in a quarter become NULL.

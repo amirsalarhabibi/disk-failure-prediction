@@ -9,9 +9,9 @@ paths:
   logs: logs
 
 data:
-  # Date range (inclusive) of daily data to use; set after Phase 1 once quarters are known.
-  start_date: null
-  end_date: null
+  # Date range (inclusive) of the ingested data, verified in Phase 1.
+  start_date: "2025-01-01"
+  end_date: "2026-06-30"
   smart_attributes: [5, 187, 188, 197, 198]
   age_attribute: 9
   keep_columns: [date, serial_number, model, capacity_bytes, failure,
