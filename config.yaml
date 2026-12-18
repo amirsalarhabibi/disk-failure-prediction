@@ -72,6 +72,8 @@ evaluation:
   fixed_threshold: 0.5
   bootstrap_reps: 1000
   bootstrap_seed: 12345
+  ci_level: 0.95
+  outputs: {runs: metrics_runs.csv, summary: metrics_summary.csv, h1: h1_bootstrap.csv}
 
 cost:
   cfp: 1

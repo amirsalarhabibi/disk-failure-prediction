@@ -139,7 +139,7 @@ The user downloads the quarterly zips from the Backblaze Drive Stats page and pl
 **Accept:** 60 prediction files; a sanity check that row-level AUC-PR on val is above the positive rate for every run. If any AUC-PR is near 1.0, stop and investigate leakage before going on.
 
 ## Phase 7: Evaluation (H1, H2)
-- [ ] `src/evaluate.py`:
+- [x] `src/evaluate.py`:
   - Row level: AUC-PR (average precision)
   - Disk level: a disk's score = max p over its rows in the window; a disk is positive if it has any label-1 row in the window. Compute AUC-PR.
   - Thresholds for threshold-based metrics are chosen on **val**, then applied to **test**: recall, precision and F1 at a 1% disk-level false-alarm rate; the same metrics at fixed 0.5 for reference
