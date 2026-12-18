@@ -94,10 +94,10 @@ The user downloads the quarterly zips from the Backblaze Drive Stats page and pl
 **Accept:** the table exists, and the proposal is reported to the user. **STOP** until the user confirms the models; then write them into `config.yaml`.
 
 ## Phase 3: Labels
-- [ ] `src/label.py`: filter to the chosen models. Per serial, failure date F = first date with `failure = 1`; drop any rows after F (redeployed serials).
-- [ ] Label rows with date in [F − 29, F] as 1, all others 0.
-- [ ] Censoring: drop rows within the last 30 days of the data range. For serials that disappear without a failure, drop their last 30 observed days.
-- [ ] `tests/test_label.py`: synthetic disks covering failure, disappearance, end-of-data, and a row after failure.
+- [x] `src/label.py`: filter to the chosen models. Per serial, failure date F = first date with `failure = 1`; drop any rows after F (redeployed serials).
+- [x] Label rows with date in [F − 29, F] as 1, all others 0.
+- [x] Censoring: drop rows within the last 30 days of the data range. For serials that disappear without a failure, drop their last 30 observed days.
+- [x] `tests/test_label.py`: synthetic disks covering failure, disappearance, end-of-data, and a row after failure.
 
 **Accept:** tests pass; logged counts of positive rows and failed disks match the profile from Phase 2 (minus censored ones).
 

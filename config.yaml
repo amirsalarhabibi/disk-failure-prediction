@@ -27,6 +27,11 @@ model_selection:
 
 label:
   horizon_days: 30
+  output: labeled.parquet   # in paths.processed
+  # columns written to the labeled output; `failure` is deliberately excluded (leakage)
+  keep_columns: [date, serial_number, model, capacity_bytes,
+                 smart_5_raw, smart_9_raw, smart_187_raw, smart_188_raw,
+                 smart_197_raw, smart_198_raw]
 
 features:
   window_days: 7
