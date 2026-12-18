@@ -149,7 +149,7 @@ The user downloads the quarterly zips from the Backblaze Drive Stats page and pl
 **Accept:** both CSVs exist; the bootstrap CI is reported for each imbalance condition.
 
 ## Phase 8: Cost-based threshold (H3)
-- [ ] `src/cost.py`, at disk level, with CFP = 1 and CFN = r for r in {5, 10, 20, 50, 100}:
+- [x] `src/cost.py`, at disk level, with CFP = 1 and CFN = r for r in {5, 10, 20, 50, 100}:
   - TotalCost = CFN × FN + CFP × FP
   - For each (model, imbalance, seed, r): the threshold that minimizes cost on val (searched over the observed scores), applied to test
   - Compare on test with: fixed 0.5; the theoretical 1 / (1 + r) (note that max-over-window scores are not calibrated, and undersampled models are biased upward); and the "replace nothing" baseline (cost = r × failed disks)

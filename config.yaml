@@ -78,6 +78,8 @@ evaluation:
 cost:
   cfp: 1
   cfn_ratios: [5, 10, 20, 50, 100]
+  per_n_disks: 1000
+  outputs: {runs: cost_runs.csv, summary: cost_summary.csv}
 
 explain:
   shap_sample_rows: 2000
