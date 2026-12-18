@@ -46,10 +46,15 @@ split:
   # gaps (normalised to sum 1; any rounding remainder goes to train). gap_days must be >= label.horizon_days.
   window_fractions: {train: 0.50, val: 0.20, test: 0.20}
 
+train:
+  meta_columns: [serial_number, date, model, y]   # everything else in the split files is a feature
+  model_names: [lr, rf]
+
 models:
   lr:
     max_iter: 1000
     solver: lbfgs
+    log_exclude_suffix: ["_missing"]   # signed log1p on all other features (counters/deltas/age)
   rf:
     n_estimators: 300
     max_samples: 0.1

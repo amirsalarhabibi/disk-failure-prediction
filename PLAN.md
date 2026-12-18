@@ -129,12 +129,12 @@ The user downloads the quarterly zips from the Backblaze Drive Stats page and pl
 - Cost: modest power (wide bootstrap CIs, thin per-model val for ST8000NM0055 with 13 failed disks). Report this as a limitation in SUMMARY.md and say that val-chosen thresholds may not transfer cleanly to test. Alternatives if power becomes a problem later: window weights 0.4/0.25/0.25, or 60/20/20 shares.
 
 ## Phase 6: Training
-- [ ] `src/train.py`: grid = {LR, RF} × {none, class_weight, undersample} × 5 seeds = 30 runs
+- [x] `src/train.py`: grid = {LR, RF} × {none, class_weight, undersample} × 5 seeds = 30 runs
   - LR: `log1p` on counter features → StandardScaler → LogisticRegression (lbfgs, max_iter 1000); `class_weight='balanced'` in the class_weight condition
   - RF: n_estimators 300, `max_samples` 0.1 (keeps RAM in check without changing class ratio), min_samples_leaf 50, n_jobs −1; `class_weight='balanced_subsample'` in the class_weight condition
   - undersample: keep all positive train rows, randomly sample healthy rows to a 1:10 positive:negative ratio (seeded). Train set only.
-- [ ] Save predictions, not models: `results/predictions/<model>_<imb>_<seed>_{val,test}.parquet` with `serial, date, y, p`
-- [ ] Log fit time and peak memory per run. Skip runs whose outputs already exist (resumable).
+- [x] Save predictions, not models: `results/predictions/<model>_<imb>_<seed>_{val,test}.parquet` with `serial, date, y, p`
+- [x] Log fit time and peak memory per run. Skip runs whose outputs already exist (resumable).
 
 **Accept:** 60 prediction files; a sanity check that row-level AUC-PR on val is above the positive rate for every run. If any AUC-PR is near 1.0, stop and investigate leakage before going on.
 
