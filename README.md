@@ -55,10 +55,18 @@ uv run python -m src.cost             # H3 cost-based thresholds
 uv run python -m src.explain          # permutation importance, SHAP, LR coefficients (optional)
 uv run python -m src.errors           # error analysis (optional)
 uv run python -m src.figures          # figures/
+uv run python -m src.dashboard        # dashboard/monitor.html (optional)
 ```
 
 All settings (paths, date range, disk models, windows, hyperparameters, seeds, cost ratios) are in [`config.yaml`](config.yaml).
 `data/`, `logs/` and `results/predictions/` are git-ignored; the summary CSVs, figures and notebook are committed.
+
+## Monitoring dashboard
+
+[`dashboard/monitor.html`](dashboard/monitor.html) is a self-contained page (no server, no network) that replays the test window for operators:
+pick a model, imbalance strategy and cost ratio, choose the alert threshold (cost-optimal from validation, fixed 0.5, 1/(1+r) or manual),
+and see alerts, caught and missed failures, false alarms, cost vs threshold, and each disk's SMART trajectory. Open the file in a browser.
+Rebuild it after re-running the pipeline with `uv run python -m src.dashboard`. It is a replay with hindsight, not a live feed.
 
 ## Layout
 
@@ -66,5 +74,6 @@ All settings (paths, date range, disk models, windows, hyperparameters, seeds, c
 config.yaml        all settings            src/        one module per pipeline step
 PLAN.md            full spec and progress  tests/      pytest on small synthetic data
 results/           tables + SUMMARY.md     figures/    PNG (300 dpi) and SVG
-notebooks/         report.ipynb            CLAUDE.md   working rules for the coding agent
+notebooks/         report.ipynb            dashboard/  self-contained monitoring page
+CLAUDE.md          working rules for the coding agent
 ```

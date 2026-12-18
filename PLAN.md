@@ -21,7 +21,7 @@ Phases marked **CHECKPOINT** end with a stop: report findings and wait for the u
 - Light explainability (permutation importance, SHAP on a sample) and short error analysis
 
 **Out of scope**
-- Dashboards or monitoring UIs
+- Dashboards or monitoring UIs (except the Phase 11 replay dashboard added later)
 - Deep learning, gradient boosting, or any model beyond LR and RF
 - Hyperparameter search beyond the fixed settings below
 - Writing the final Persian report (this plan ends with results tables, figures and an English results summary)
@@ -171,6 +171,14 @@ The user downloads the quarterly zips from the Backblaze Drive Stats page and pl
 **Accept:** the notebook runs top to bottom from a fresh kernel; SUMMARY.md numbers match the CSVs.
 
 ---
+
+## Phase 11: Monitoring dashboard (added after Phase 10, user-approved; supersedes the earlier "no dashboards" scope line)
+A self-contained, offline HTML page that replays the test period for operators. No server, no external libraries, no training.
+- [x] `src/dashboard.py` + `src/dashboard_template.html`: embeds seed-averaged val/test disk scores for all 6 model x imbalance conditions, per-disk summaries and SMART trajectories (all failed disks + top-risk disks) into `dashboard/monitor.html`
+- [x] Page features: model / imbalance / cost-ratio controls; threshold mode (cost-optimal chosen on val, fixed 0.5, theory 1/(1+r), manual); KPIs (alerts, caught failures, false alarms, cost per 1,000 disks vs 0.5 and vs "replace nothing", val-vs-test false-alarm rate); cost-vs-threshold chart; filterable disk table; per-disk SMART trajectory
+- [x] `tests/test_dashboard.py` on synthetic data; page numbers cross-checked against `results/cost_runs.csv`-style logic
+
+**Accept:** the page opens from disk with no network, its cost-optimal threshold and costs match `src.cost` logic on the same scores, and it shows a note that it is a replay of the test window with the report's limitations.
 
 ## Definition of done
 - `uv run pytest` passes

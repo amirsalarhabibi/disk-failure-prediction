@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__DASHBOARD_TITLE__</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--ink:#191919;--mut:#666;--line:#e3e5e8;--lr:#257de0;--rf:#f47230;--acc:#0b6bcb;--bad:#c62828;--good:#1b7a3d;--warn:#8a5a00;--warnbg:#fff4d6;--sel:#eaf2ff}
+@media (prefers-color-scheme:dark){:root{--bg:#121316;--card:#1b1d21;--ink:#ececec;--mut:#a0a4aa;--line:#30343a;--lr:#338ced;--rf:#e76624;--acc:#6db1ff;--bad:#ff7b72;--good:#56d364;--warn:#f0c36b;--warnbg:#3a2f12;--sel:#1f2b3d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 2px;font-weight:600}
+h2{font-size:15px;margin:0 0 10px;font-weight:600}
+.sub{color:var(--mut);margin:0 0 12px}
+.note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 20px;align-items:start}
+label.f{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+select,input[type=text]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+input[type=range]{width:100%}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:3px 9px;cursor:pointer}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.radios label{display:block;font-size:13px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .l{font-size:12px;color:var(--mut)}
+.kpi .v{font-size:24px;font-weight:600;line-height:1.2}
+.kpi .s{font-size:12px;color:var(--mut)}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+@media (max-width:1000px){.two{grid-template-columns:1fr}}
+.tw{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:5px 8px;text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);font-weight:600;font-size:12px;color:var(--mut)}
+tbody tr{cursor:pointer;border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--sel)}tbody tr.sel{background:var(--sel);outline:1px solid var(--acc)}
+.pill{display:inline-block;padding:0 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.pill.f{color:var(--bad);border-color:var(--bad)}.pill.h{color:var(--mut)}
+.bar{display:inline-block;height:6px;border-radius:3px;background:var(--acc);vertical-align:middle;margin-left:6px}
+svg text{fill:var(--mut);font-size:11px}
+.axis{stroke:var(--line)}.curve{fill:none;stroke-width:2}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.small{font-size:12px;color:var(--mut)}
+footer{color:var(--mut);font-size:12px;margin:6px 2px 30px}
+</style>
+</head>
+<body>
+<main>
+<h1>__DASHBOARD_TITLE__</h1>
+<p class="sub" id="subtitle"></p>
+<div class="note" role="note"><strong>Replay, not a live feed.</strong> This page replays the held-out test window with hindsight: you can see which alarms turned out right. It uses saved model scores (averaged over 5 seeds). It is a research prototype: only a few dozen failures exist in the test window, validation and test behave differently, and about 7% of failures show no SMART change at all.</div>
+
+<section class="card controls" aria-label="Controls">
+  <div><label class="f" for="model">Model</label><select id="model"></select>
+    <label class="f" for="imb" style="margin-top:8px">Imbalance handling used in training</label><select id="imb"></select></div>
+  <div><label class="f" for="r">Cost of a missed failure vs a false alarm (CFN : CFP) = <b id="rval"></b> : 1</label>
+    <input type="range" id="r" min="1" max="200" step="1"><div class="presets" id="presets"></div></div>
+  <div class="radios"><label class="f">Alert threshold</label>
+    <label><input type="radio" name="mode" value="opt" checked> Cost-optimal (chosen on validation)</label>
+    <label><input type="radio" name="mode" value="fixed"> Fixed 0.5</label>
+    <label><input type="radio" name="mode" value="theory"> Theory 1 / (1 + r)</label>
+    <label><input type="radio" name="mode" value="manual"> Manual (or click the chart)</label></div>
+  <div><label class="f" for="manual">Manual threshold: <b id="mval"></b></label>
+    <input type="range" id="manual" min="0" max="1" step="0.005"></div>
+</section>
+
+<section class="kpis" id="kpis" aria-live="polite"></section>
+<div style="height:14px"></div>
+
+<section class="card">
+  <h2>Total cost vs threshold (test disks, per <span id="pern"></span> disks, log scale)</h2>
+  <svg id="chart" viewBox="0 0 800 270" width="100%" role="img" aria-label="Cost versus threshold chart"></svg>
+  <div class="small" id="readout">Hover the chart for values; click to set a manual threshold.</div>
+</section>
+
+<section class="two">
+  <div class="card">
+    <h2>Disks</h2>
+    <div class="row">
+      <select id="view" style="width:auto"></select>
+      <input type="text" id="q" placeholder="Search serial" style="width:180px">
+      <span class="small" id="count"></span>
+    </div>
+    <div class="tw"><table><thead><tr><th>#</th><th>Serial</th><th>Drive model</th><th>Risk score</th><th>Actual (hindsight)</th><th>Age (y)</th><th>Max 5</th><th>Max 187</th><th>Max 197</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>Disk detail</h2>
+    <div id="detail" class="small">Select a disk in the table.</div>
+  </div>
+</section>
+<footer>Scores: seed-averaged disk-level maximum probability in the window. Cost-optimal threshold: minimises cost on the validation disks (as in the report), then applied to test. Alarm if score &ge; threshold. Self-contained page: no network access is used.</footer>
+</main>
+<script id="data" type="application/json">__DASHBOARD_DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const M = D.meta, T = D.test, V = D.val;
+const NT = T.y.length, NV = V.y.length;
+const PT = T.y.reduce((a, b) => a + b, 0), PV = V.y.reduce((a, b) => a + b, 0);
+const IMB = {none: "No handling", class_weight: "Class weights", undersample: "Undersampling"};
+const MOD = {lr: "Logistic Regression", rf: "Random Forest"};
+const VIEWS = {alerts: "All alerts", tp: "Caught failures", fp: "False alarms", fn: "Missed failures", failed: "All failed disks", all: "All disks"};
+const st = {model: "rf", imb: "none", r: 20, mode: "opt", manual: 0.5, view: "alerts", q: "", sel: null, attr: String(M.attrs[1])};
+const $ = id => document.getElementById(id);
+const prepCache = {};
+
+function prep(split, key) {
+  const id = split + key;
+  if (prepCache[id]) return prepCache[id];
+  const src = split === "val" ? V : T, sc = src.scores[key], y = src.y, n = y.length;
+  const idx = Array.from({length: n}, (_, i) => i).sort((a, b) => sc[a] - sc[b]);
+  const s = new Float64Array(n), pre = new Int32Array(n + 1);
+  idx.forEach((k, i) => { s[i] = sc[k]; pre[i + 1] = pre[i] + y[k]; });
+  return (prepCache[id] = {s, pre, n, P: pre[n]});
+}
+function lowerBound(s, t) { let lo = 0, hi = s.length; while (lo < hi) { const m = (lo + hi) >> 1; if (s[m] < t) lo = m + 1; else hi = m; } return lo; }
+function counts(p, thr) {
+  const i = lowerBound(p.s, thr), alarms = p.n - i, tp = p.P - p.pre[i];
+  return {alarms, tp, fp: alarms - tp, fn: p.P - tp, tn: (p.n - p.P) - (alarms - tp)};
+}
+function cost(c, r) { return r * c.fn + M.cfp * c.fp; }
+function optThr(key, r) {
+  const p = prep("val", key), s = p.s;
+  let best = r * p.P, thr = Infinity;
+  for (let i = p.n - 1; i >= 0; i--) {
+    if (i > 0 && s[i] === s[i - 1]) continue;
+    const alarms = p.n - i, tp = p.P - p.pre[i], c = r * (p.P - tp) + M.cfp * (alarms - tp);
+    if (c < best) { best = c; thr = s[i]; }
+  }
+  return thr;
+}
+function currentThr() {
+  const key = st.model + "|" + st.imb;
+  if (st.mode === "opt") return optThr(key, st.r);
+  if (st.mode === "fixed") return M.fixed_threshold;
+  if (st.mode === "theory") return 1 / (1 + st.r);
+  return st.manual;
+}
+const f1 = x => Number.isFinite(x) ? x.toFixed(1) : "n/a";
+const pc = x => (100 * x).toFixed(1) + "%";
+const sf = x => x === 0 ? "0" : x < 0.001 ? "<0.001" : x.toFixed(3);
+const thrText = t => t === Infinity ? "no alarms" : t.toFixed(4);
+
+function renderKpis(thr) {
+  const key = st.model + "|" + st.imb, pt = prep("test", key), pv = prep("val", key);
+  const c = counts(pt, thr), cv = counts(pv, thr), per = M.per_n / NT;
+  const sel = cost(c, st.r) * per, c05 = cost(counts(pt, M.fixed_threshold), st.r) * per, none = st.r * PT * per;
+  const sav = c05 > 0 ? 100 * (c05 - sel) / c05 : NaN;
+  const healthy = NT - PT, healthyV = NV - PV;
+  const k = (l, v, s, cls) => `<div class="kpi"><div class="l">${l}</div><div class="v ${cls || ""}">${v}</div><div class="s">${s}</div></div>`;
+  $("kpis").innerHTML =
+    k("Threshold", thrText(thr), {opt: "cost-optimal (validation)", fixed: "fixed", theory: "1 / (1 + r)", manual: "manual"}[st.mode]) +
+    k("Alerts", c.alarms.toLocaleString(), pc(c.alarms / NT) + " of " + NT.toLocaleString() + " disks") +
+    k("Caught failures", c.tp + " / " + PT, "recall " + pc(PT ? c.tp / PT : 0), "good") +
+    k("Missed failures", c.fn, "of " + PT + " failed disks", c.fn ? "bad" : "") +
+    k("False alarms", c.fp, pc(healthy ? c.fp / healthy : 0) + " of healthy disks; precision " + (c.alarms ? pc(c.tp / c.alarms) : "n/a")) +
+    k("Cost per " + M.per_n.toLocaleString() + " disks", f1(sel), "fixed 0.5: " + f1(c05) + (Number.isFinite(sav) ? " (" + (sav >= 0 ? "saves " : "costs ") + Math.abs(sav).toFixed(1) + "%)" : "") + "; replace nothing: " + f1(none), sel <= c05 ? "good" : "bad") +
+    k("False-alarm rate: validation vs test", pc(healthyV ? cv.fp / healthyV : 0) + " vs " + pc(healthy ? c.fp / healthy : 0), "drift check at this threshold");
+}
+
+function renderChart(thr) {
+  const key = st.model + "|" + st.imb, p = prep("test", key), per = M.per_n / NT;
+  const W = 800, H = 270, L = 52, R = 14, Tp = 12, B = 34, N = 200, pts = [];
+  for (let i = 0; i <= N; i++) { const t = i / N; pts.push([t, Math.max(0.1, cost(counts(p, t), st.r) * per)]); }
+  const none = st.r * PT * per, vals = pts.map(a => a[1]).concat([none]);
+  const lo = Math.max(0.1, Math.min(...vals) * 0.7), hi = Math.max(...vals) * 1.3;
+  const X = t => L + t * (W - L - R), Y = v => Tp + (H - Tp - B) * (1 - (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)));
+  let g = "";
+  for (let e = Math.ceil(Math.log10(lo)); e <= Math.floor(Math.log10(hi)); e++) { const v = Math.pow(10, e); g += `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v >= 1 ? v : v.toFixed(1)}</text>`; }
+  for (let t = 0; t <= 1.001; t += 0.1) g += `<line class="axis" x1="${X(t)}" x2="${X(t)}" y1="${H - B}" y2="${H - B + 4}"/><text x="${X(t)}" y="${H - B + 16}" text-anchor="middle">${t.toFixed(1)}</text>`;
+  g += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">Alert threshold (alarm if score ≥ t)</text>`;
+  const colr = st.model === "lr" ? "var(--lr)" : "var(--rf)";
+  g += `<line x1="${L}" x2="${W - R}" y1="${Y(none)}" y2="${Y(none)}" stroke="var(--mut)" stroke-dasharray="6 4"/><text x="${W - R - 4}" y="${Y(none) - 5}" text-anchor="end">replace nothing</text>`;
+  g += `<line x1="${X(M.fixed_threshold)}" x2="${X(M.fixed_threshold)}" y1="${Tp}" y2="${H - B}" stroke="var(--mut)" stroke-dasharray="2 3"/><text x="${X(M.fixed_threshold) + 4}" y="${Tp + 10}">fixed 0.5</text>`;
+  g += `<polyline class="curve" stroke="${colr}" points="${pts.map(a => X(a[0]).toFixed(1) + "," + Y(a[1]).toFixed(1)).join(" ")}"/>`;
+  if (Number.isFinite(thr)) { const cv = Math.max(0.1, cost(counts(p, thr), st.r) * per); g += `<line x1="${X(thr)}" x2="${X(thr)}" y1="${Tp}" y2="${H - B}" stroke="var(--acc)" stroke-width="1.5"/><circle cx="${X(thr)}" cy="${Y(cv)}" r="5" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`; }
+  g += `<rect id="hit" x="${L}" y="${Tp}" width="${W - L - R}" height="${H - Tp - B}" fill="transparent"/>`;
+  const svg = $("chart"); svg.innerHTML = g;
+  const toT = ev => { const b = svg.getBoundingClientRect(); return Math.min(1, Math.max(0, ((ev.clientX - b.left) / b.width * W - L) / (W - L - R))); };
+  $("hit").onmousemove = ev => { const t = toT(ev); $("readout").textContent = `threshold ${t.toFixed(3)} → cost ${f1(cost(counts(p, t), st.r) * per)} per ${M.per_n.toLocaleString()} disks`; };
+  $("hit").onclick = ev => { st.mode = "manual"; st.manual = Math.round(toT(ev) * 200) / 200; syncControls(); render(); };
+}
+
+function listDisks(thr) {
+  const key = st.model + "|" + st.imb, sc = T.scores[key], out = [], q = st.q.trim().toLowerCase();
+  for (let i = 0; i < NT; i++) {
+    const alarm = sc[i] >= thr, y = T.y[i];
+    const ok = st.view === "alerts" ? alarm : st.view === "tp" ? alarm && y : st.view === "fp" ? alarm && !y : st.view === "fn" ? y && !alarm : st.view === "failed" ? y : true;
+    if (ok && (!q || T.serial[i].toLowerCase().includes(q))) out.push(i);
+  }
+  return out.sort((a, b) => sc[b] - sc[a]);
+}
+function renderTable(thr) {
+  const key = st.model + "|" + st.imb, sc = T.scores[key], rows = listDisks(thr), LIM = 300;
+  $("count").textContent = rows.length.toLocaleString() + " disks" + (rows.length > LIM ? " (showing first " + LIM + ")" : "");
+  $("tbody").innerHTML = rows.slice(0, LIM).map((i, n) => `<tr data-i="${i}" class="${st.sel === i ? "sel" : ""}"><td>${n + 1}</td><td>${T.serial[i]}</td><td>${D.drives[T.drive[i]]}</td><td>${sf(sc[i])}<span class="bar" style="width:${Math.round(sc[i] * 60)}px"></span></td><td><span class="pill ${T.y[i] ? "f" : "h"}">${T.y[i] ? "Failed" : "Healthy"}</span></td><td>${T.age[i].toFixed(1)}</td><td>${T.max[M.attrs[0]][i].toLocaleString()}</td><td>${T.max[M.attrs[1]][i].toLocaleString()}</td><td>${T.max[M.attrs[3]][i].toLocaleString()}</td></tr>`).join("");
+  $("tbody").querySelectorAll("tr").forEach(tr => tr.onclick = () => { st.sel = +tr.dataset.i; renderTable(thr); renderDetail(thr); });
+}
+
+function renderDetail(thr) {
+  const el = $("detail"), i = st.sel;
+  if (i === null) { el.textContent = "Select a disk in the table."; return; }
+  const key = st.model + "|" + st.imb, s = T.scores[key][i], serial = T.serial[i], tr = D.traj[serial];
+  const flag = s >= thr ? "ALERT" : "no alert";
+  let h = `<div class="row"><b>${serial}</b><span class="small">${D.drives[T.drive[i]]} · ${T.age[i].toFixed(1)} years old · ${T.n_rows[i]} days observed (${T.first[i]} to ${T.last[i]})</span></div>
+  <div class="row"><span>Risk score <b>${sf(s)}</b> → <b class="${s >= thr ? "bad" : ""}">${flag}</b></span><span class="pill ${T.y[i] ? "f" : "h"}">${T.y[i] ? "failed within window" : "healthy"}</span>${T.flat[i] ? '<span class="pill">all SMART values stayed 0</span>' : ""}</div>`;
+  if (!tr) { el.innerHTML = h + '<div class="small">Trajectory not embedded for this disk (only failed disks and the highest-risk disks are included).</div>'; return; }
+  h += `<div class="row"><label class="f" for="attr" style="margin:0">SMART attribute</label><select id="attr" style="width:auto">${M.attrs.map(a => `<option value="${a}" ${String(a) === st.attr ? "selected" : ""}>SMART ${a} (raw)</option>`).join("")}</select></div><svg id="traj" viewBox="0 0 520 240" width="100%" role="img" aria-label="SMART trajectory"></svg><div class="small">Vertical axis is log-scaled. Red band: rows labelled as within 30 days before failure.</div>`;
+  el.innerHTML = h;
+  $("attr").onchange = e => { st.attr = e.target.value; renderDetail(thr); };
+  const v = tr.a[st.attr], d = tr.d, y = tr.y, W = 520, H = 240, L = 48, R = 10, Tp = 10, B = 28;
+  const f = x => Math.log10(1 + Math.max(0, x)), fm = Math.max(1, ...v.map(f)), dm = Math.max(1, d[d.length - 1]);
+  const X = k => L + k / dm * (W - L - R), Y = x => Tp + (H - Tp - B) * (1 - f(x) / fm);
+  let g = "";
+  for (let e = 0; e <= Math.floor(fm); e++) { const val = e === 0 ? 0 : Math.pow(10, e); g += `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(val)}" y2="${Y(val)}"/><text x="${L - 5}" y="${Y(val) + 4}" text-anchor="end">${val.toExponential ? (val >= 1e5 ? val.toExponential(0) : val) : val}</text>`; }
+  let a = -1;
+  for (let k = 0; k <= d.length; k++) { const on = k < d.length && y[k] === 1; if (on && a < 0) a = k; if (!on && a >= 0) { g += `<rect x="${X(d[a])}" y="${Tp}" width="${Math.max(2, X(d[k - 1]) - X(d[a]))}" height="${H - Tp - B}" fill="var(--bad)" opacity="0.13"/>`; a = -1; } }
+  g += `<polyline class="curve" stroke="var(--acc)" points="${d.map((x, k) => X(x).toFixed(1) + "," + Y(v[k]).toFixed(1)).join(" ")}"/>`;
+  g += `<text x="${L}" y="${H - 8}">${tr.d0}</text><text x="${W - R}" y="${H - 8}" text-anchor="end">${T.last[i]}</text>`;
+  $("traj").innerHTML = g;
+}
+
+function render() {
+  const thr = currentThr();
+  $("rval").textContent = st.r; $("mval").textContent = st.manual.toFixed(3);
+  document.querySelectorAll("#presets button").forEach(b => b.classList.toggle("on", +b.dataset.r === st.r));
+  renderKpis(thr); renderChart(thr); renderTable(thr); renderDetail(thr);
+}
+function syncControls() {
+  $("model").value = st.model; $("imb").value = st.imb; $("r").value = st.r; $("manual").value = st.manual;
+  document.querySelectorAll('input[name="mode"]').forEach(x => x.checked = x.value === st.mode);
+}
+(function init() {
+  $("subtitle").textContent = `Replay of the test window ${M.test_window[0]} to ${M.test_window[1]}: ${NT.toLocaleString()} disks, ${PT} of which failed within ${M.horizon} days of an observed day.`;
+  $("pern").textContent = M.per_n.toLocaleString();
+  $("model").innerHTML = M.models.map(m => `<option value="${m}">${MOD[m]}</option>`).join("");
+  $("imb").innerHTML = M.imbalances.map(m => `<option value="${m}">${IMB[m]}</option>`).join("");
+  $("view").innerHTML = Object.entries(VIEWS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  $("presets").innerHTML = M.ratios.map(r => `<button data-r="${r}">${r}</button>`).join("");
+  $("presets").querySelectorAll("button").forEach(b => b.onclick = () => { st.r = +b.dataset.r; syncControls(); render(); });
+  $("model").onchange = e => { st.model = e.target.value; render(); };
+  $("imb").onchange = e => { st.imb = e.target.value; render(); };
+  $("r").oninput = e => { st.r = +e.target.value; render(); };
+  $("manual").oninput = e => { st.mode = "manual"; st.manual = +e.target.value; syncControls(); render(); };
+  document.querySelectorAll('input[name="mode"]').forEach(x => x.onchange = e => { st.mode = e.target.value; render(); });
+  $("view").onchange = e => { st.view = e.target.value; render(); };
+  $("q").oninput = e => { st.q = e.target.value; renderTable(currentThr()); };
+  syncControls(); render();
+})();
+window.__dash = {st, counts, prep, optThr, currentThr, render, syncControls};
+</script>
+</body>
+</html>

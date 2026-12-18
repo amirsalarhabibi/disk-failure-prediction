@@ -7,6 +7,7 @@ paths:
   predictions: results/predictions
   figures: figures
   logs: logs
+  dashboard: dashboard
 
 data:
   # Date range (inclusive) of the ingested data, verified in Phase 1.
@@ -102,3 +103,11 @@ explain:
     error_cases: error_cases.csv
     error_trajectories: error_trajectories.csv
     error_summary: error_summary.csv
+
+dashboard:
+  template: src/dashboard_template.html
+  output: monitor.html          # in paths.dashboard
+  score_decimals: 6
+  trajectory_top_n: 150         # highest-risk disks per reference model (plus every failed disk)
+  trajectory_reference: [[lr, none], [rf, none]]
+  title: Disk failure monitor (test-period replay)
