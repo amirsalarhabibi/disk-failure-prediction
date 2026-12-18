@@ -164,9 +164,9 @@ The user downloads the quarterly zips from the Backblaze Drive Stats page and pl
 **Accept:** `results/importance.csv`, a SHAP summary figure, and `results/error_cases.csv`.
 
 ## Phase 10: Figures and results summary
-- [ ] `src/figures.py`: disk-level PR curves (test) per model × imbalance; AUC-PR bars with error bars; H1 bootstrap CIs; cost vs threshold curves for r = 10 and 50; recall at 1% FAR by condition. Save to `figures/` as PNG (300 dpi) and SVG.
-- [ ] `notebooks/report.ipynb`: loads `results/` and shows every table and figure. No training code.
-- [ ] `results/SUMMARY.md` (English): data used (models, range, counts per split), and per hypothesis the numbers, CI and a one-line verdict (supported / not supported / inconclusive), plus limitations
+- [x] `src/figures.py`: disk-level PR curves (test) per model × imbalance; AUC-PR bars with error bars; H1 bootstrap CIs; cost vs threshold curves for r = 10 and 50; recall at 1% FAR by condition. Save to `figures/` as PNG (300 dpi) and SVG.
+- [x] `notebooks/report.ipynb`: loads `results/` and shows every table and figure. No training code.
+- [x] `results/SUMMARY.md` (English): data used (models, range, counts per split), and per hypothesis the numbers, CI and a one-line verdict (supported / not supported / inconclusive), plus limitations
 
 **Accept:** the notebook runs top to bottom from a fresh kernel; SUMMARY.md numbers match the CSVs.
 

@@ -60,7 +60,7 @@ def build_split(con: duckdb.DuckDBPyConnection, src: str, windows: dict, cutoffs
     """)
 
 
-def report(con, windows, cutoffs, buckets, log) -> list[str]:
+def report(con, windows, cutoffs, buckets, log, out_csv=None) -> list[str]:
     n_all, d_all = con.execute("SELECT count(*), count(DISTINCT serial_number) FROM features").fetchone()
     n_kept, = con.execute("SELECT count(*) FROM split_rows").fetchone()
     log.info("rows dropped outside own window or in gaps: %d of %d", n_all - n_kept, n_all)
@@ -72,17 +72,24 @@ def report(con, windows, cutoffs, buckets, log) -> list[str]:
             f"SELECT count(DISTINCT serial_number) FROM features WHERE {assign_split_sql(cutoffs, buckets)} = '{s}'"
         ).fetchone()
         log.info("group share %-5s disks=%d (%.3f)", s, disks, disks / d_all)
-    lines = []
+    lines, table = [], []
     q = """SELECT split, {m} count(*) rows, count(DISTINCT serial_number) disks, sum(y) pos_rows,
                   count(DISTINCT CASE WHEN y=1 THEN serial_number END) failed_disks
            FROM split_rows GROUP BY ALL ORDER BY ALL"""
     for m_expr in ["", "model,"]:
         for r in con.execute(q.format(m=m_expr)).fetchall():
             *key, rows, disks, pos, fd = r
+            a, b = windows[key[0]]
+            table.append({"split": key[0], "model": key[1] if len(key) > 1 else "ALL", "window_start": a,
+                          "window_end": b, "rows": rows, "disks": disks, "positive_rows": int(pos),
+                          "positive_rate": pos / rows, "failed_disks": fd})
             line = f"{' / '.join(map(str, key)):<28} rows={rows:>10,} disks={disks:>6,} pos_rows={pos:>7,} " \
                    f"pos_rate={pos / rows:.5f} failed_disks={fd:>4,}"
             log.info(line)
             lines.append(line)
+    if out_csv is not None:
+        import pandas as pd
+        pd.DataFrame(table).to_csv(out_csv, index=False, float_format="%.6g")
     return lines
 
 
@@ -105,7 +112,7 @@ def main() -> None:
     cut = bucket_cutoffs(sp["group_shares"], buckets)
     log.info("bucket cutoffs: %s", cut)
     build_split(con, "features", windows, cut, buckets)
-    report(con, windows, cut, buckets, log)
+    report(con, windows, cut, buckets, log, get_path(cfg, "results", create=True) / "split_counts.csv")
     for s in SPLITS:
         out = processed / f"{s}.parquet"
         tmp = out.with_suffix(".parquet.tmp")

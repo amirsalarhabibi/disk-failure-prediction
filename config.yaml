@@ -81,6 +81,14 @@ cost:
   per_n_disks: 1000
   outputs: {runs: cost_runs.csv, summary: cost_summary.csv}
 
+figures:
+  dpi: 300
+  formats: [png, svg]
+  colors: {lr: "#257de0", rf: "#f47230", ink: "#191919", muted: "#666666", grid: "#e6e6e6"}
+  cost_curve_ratios: [10, 50]
+  threshold_grid_points: 501
+  names: {pr: fig_pr_curves, auc: fig_auc_pr_bars, h1: fig_h1_bootstrap, cost: fig_cost_vs_threshold, recall: fig_recall_at_far}
+
 explain:
   shap_sample_rows: 2000
   shap_pos_fraction: 0.5      # share of the SHAP sample drawn from label-1 rows (random sample has ~3 positives)
