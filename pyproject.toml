@@ -1,0 +1,26 @@
+[project]
+name = "disk-failure-prediction"
+version = "0.1.0"
+description = "30-day disk failure prediction from Backblaze SMART data"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "duckdb",
+    "polars",
+    "scikit-learn",
+    "numpy",
+    "pyarrow",
+    "matplotlib",
+    "pyyaml",
+    "shap",
+    "pytest",
+    "nbformat",
+    "nbclient",
+    "ipykernel",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

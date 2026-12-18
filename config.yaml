@@ -1,0 +1,64 @@
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  tmp: data/tmp
+  results: results
+  predictions: results/predictions
+  figures: figures
+  logs: logs
+
+data:
+  # Date range (inclusive) of daily data to use; set after Phase 1 once quarters are known.
+  start_date: null
+  end_date: null
+  smart_attributes: [5, 187, 188, 197, 198]
+  age_attribute: 9
+  keep_columns: [date, serial_number, model, capacity_bytes, failure,
+                 smart_5_raw, smart_9_raw, smart_187_raw, smart_188_raw,
+                 smart_197_raw, smart_198_raw]
+
+disk_models: []   # filled after the Phase 2 checkpoint
+
+label:
+  horizon_days: 30
+
+features:
+  window_days: 7
+  hours_per_day: 24
+
+split:
+  group_shares: {train: 0.70, val: 0.15, test: 0.15}
+  hash_buckets: 100
+  gap_days: 30
+  # fraction of days in each window; remainder is the two gaps
+  window_fractions: {train: 0.50, val: 0.20, test: 0.20}
+
+models:
+  lr:
+    max_iter: 1000
+    solver: lbfgs
+  rf:
+    n_estimators: 300
+    max_samples: 0.1
+    min_samples_leaf: 50
+    n_jobs: -1
+
+imbalance:
+  strategies: [none, class_weight, undersample]
+  undersample_neg_per_pos: 10
+
+seeds: [0, 1, 2, 3, 4]
+
+evaluation:
+  false_alarm_rate: 0.01
+  fixed_threshold: 0.5
+  bootstrap_reps: 1000
+  bootstrap_seed: 12345
+
+cost:
+  cfp: 1
+  cfn_ratios: [5, 10, 20, 50, 100]
+
+explain:
+  shap_sample_rows: 2000
