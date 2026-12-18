@@ -88,8 +88,8 @@ The user downloads the quarterly zips from the Backblaze Drive Stats page and pl
 **Accept:** one parquet per zip; a DuckDB query over `data/interim/*.parquet` returns the expected date range with no gaps in days; peak temp disk usage is about one quarter.
 
 ## Phase 2: Disk model selection — CHECKPOINT
-- [ ] `src/profile_models.py`: per disk model over the full range: distinct drives, failures, drive-days, and NULL rate of each of the 5 SMART attributes. Write `results/model_profile.csv` sorted by failures.
-- [ ] Propose 1–2 models: the most failures among models with < 5% NULLs on all five attributes. Flag any model with < ~100 failures in the range as weak.
+- [x] `src/profile_models.py`: per disk model over the full range: distinct drives, failures, drive-days, and NULL rate of each of the 5 SMART attributes. Write `results/model_profile.csv` sorted by failures.
+- [x] Propose 1–2 models: the most failures among models with < 5% NULLs on all five attributes. Flag any model with < ~100 failures in the range as weak.
 
 **Accept:** the table exists, and the proposal is reported to the user. **STOP** until the user confirms the models; then write them into `config.yaml`.
 

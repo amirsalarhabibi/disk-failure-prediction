@@ -18,7 +18,12 @@ data:
                  smart_5_raw, smart_9_raw, smart_187_raw, smart_188_raw,
                  smart_197_raw, smart_198_raw]
 
-disk_models: []   # filled after the Phase 2 checkpoint
+disk_models: [ST12000NM0008, ST8000NM0055]   # confirmed at the Phase 2 checkpoint
+
+model_selection:
+  max_null_rate: 0.05       # all five SMART attributes must be below this
+  weak_min_failures: 100    # fewer failures than this => flagged weak
+  n_propose: 2
 
 label:
   horizon_days: 30
