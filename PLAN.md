@@ -114,13 +114,19 @@ The user downloads the quarterly zips from the Backblaze Drive Stats page and pl
 **Accept:** tests pass; no NULLs in feature columns; the feature list is logged.
 
 ## Phase 5: Split — CHECKPOINT
-- [ ] `src/split.py`: group = stable hash of serial (e.g. md5 mod 100) → train / val / test by 70/15/15
-- [ ] Each group keeps only rows inside its own time window from `config.yaml`, with a 30-day gap between consecutive windows. Define the windows relative to the data range (roughly 50% / 20% / 20% of the days plus two gaps).
-- [ ] Write `data/processed/{train,val,test}.parquet`
-- [ ] `tests/test_split.py`: no serial in two splits; windows don't overlap; gaps ≥ the label horizon
-- [ ] Log rows, disks, positive rows and failed disks per split
+- [x] `src/split.py`: group = stable hash of serial (e.g. md5 mod 100) → train / val / test by 70/15/15
+- [x] Each group keeps only rows inside its own time window from `config.yaml`, with a 30-day gap between consecutive windows. Define the windows relative to the data range (roughly 50% / 20% / 20% of the days plus two gaps).
+- [x] Write `data/processed/{train,val,test}.parquet`
+- [x] `tests/test_split.py`: no serial in two splits; windows don't overlap; gaps ≥ the label horizon
+- [x] Log rows, disks, positive rows and failed disks per split
 
 **Accept:** tests pass. **STOP** and report the per-split counts. If val or test has fewer than ~30 failed disks, say so and propose widening the range or adding the second disk model.
+
+**Decision (checkpoint 5):** keep the specified settings (windows 50/20/20 of the days left after the two gaps, group shares 70/15/15). Result: val 40 and test 58 failed disks, both above the ~30 bar. Why this is better than rebalancing:
+- The spec is met, so changing it is optional. Changing window weights or group shares *after* seeing val/test counts is a form of peeking and makes the setup look tuned to get a result.
+- Rebalancing would not fix the main risk. The val/test positive-rate gap (0.00144 vs 0.00231) comes from drift over time (older drives failing more), and any window placement has it.
+- It keeps the train set large (441 failed disks), which the RF and the undersampling arm of H2 rely on, and keeps the plan, config and approved proposal consistent.
+- Cost: modest power (wide bootstrap CIs, thin per-model val for ST8000NM0055 with 13 failed disks). Report this as a limitation in SUMMARY.md and say that val-chosen thresholds may not transfer cleanly to test. Alternatives if power becomes a problem later: window weights 0.4/0.25/0.25, or 60/20/20 shares.
 
 ## Phase 6: Training
 - [ ] `src/train.py`: grid = {LR, RF} × {none, class_weight, undersample} × 5 seeds = 30 runs

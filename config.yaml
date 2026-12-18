@@ -42,7 +42,8 @@ split:
   group_shares: {train: 0.70, val: 0.15, test: 0.15}
   hash_buckets: 100
   gap_days: 30
-  # fraction of days in each window; remainder is the two gaps
+  # relative weights of the three windows, applied to the days left AFTER removing the two
+  # gaps (normalised to sum 1; any rounding remainder goes to train). gap_days must be >= label.horizon_days.
   window_fractions: {train: 0.50, val: 0.20, test: 0.20}
 
 models:
