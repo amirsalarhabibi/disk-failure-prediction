@@ -83,3 +83,14 @@ cost:
 
 explain:
   shap_sample_rows: 2000
+  shap_pos_fraction: 0.5      # share of the SHAP sample drawn from label-1 rows (random sample has ~3 positives)
+  perm_repeats: 3
+  seed: 0
+  top_n_cases: 20             # FN and FP cases listed per model
+  trajectory_cases: 10        # per kind and model, full SMART trajectories written
+  outputs:
+    importance: importance.csv
+    shap_figure: shap_summary.png
+    error_cases: error_cases.csv
+    error_trajectories: error_trajectories.csv
+    error_summary: error_summary.csv

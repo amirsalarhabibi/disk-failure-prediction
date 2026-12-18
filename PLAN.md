@@ -158,8 +158,8 @@ The user downloads the quarterly zips from the Backblaze Drive Stats page and pl
 **Accept:** the table covers every combination; the cost-optimal threshold beats or ties 0.5 on val by construction; test results are reported honestly even where it doesn't.
 
 ## Phase 9: Explainability and error analysis (optional, do if time allows)
-- [ ] `src/explain.py`: permutation importance on val for the best RF and LR (disk-level AUC-PR as the score); SHAP TreeExplainer on a 2,000-row sample of the best RF; LR coefficients
-- [ ] `src/errors.py`: the top missed failures (FN) and top false alarms (FP) at the val-chosen threshold, with their SMART trajectories. Count failed disks whose SMART attributes stayed flat (all zero) for their whole window, which relates to the Pinheiro et al. (2007) finding.
+- [x] `src/explain.py`: permutation importance on val for the best RF and LR (disk-level AUC-PR as the score); SHAP TreeExplainer on a 2,000-row sample of the best RF; LR coefficients
+- [x] `src/errors.py`: the top missed failures (FN) and top false alarms (FP) at the val-chosen threshold, with their SMART trajectories. Count failed disks whose SMART attributes stayed flat (all zero) for their whole window, which relates to the Pinheiro et al. (2007) finding.
 
 **Accept:** `results/importance.csv`, a SHAP summary figure, and `results/error_cases.csv`.
 
